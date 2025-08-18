@@ -1,0 +1,167 @@
+/* Estilos para a página Financeiro -> Clientes */
+
+.card-title {
+  color: #333;
+  font-weight: 600;
+  margin: 0;
+}
+
+.form-label {
+  font-weight: 500;
+  color: #555;
+}
+
+.btn-primary {
+  background-color: var(--primary, #E23428);
+  border-color: var(--primary, #E23428);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover, #bd241a);
+  border-color: var(--primary-hover, #bd241a);
+}
+
+.btn-secondary {
+  background-color: #6c757d;
+  border-color: #6c757d;
+}
+
+.btn-secondary:hover {
+  background-color: #545b62;
+  border-color: #545b62;
+}
+
+.modal-header {
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.modal-title {
+  color: #333;
+  font-weight: 600;
+}
+
+.table th {
+  background-color: #f8f9fa;
+  border-bottom: 2px solid #dee2e6;
+  font-weight: 600;
+  color: #495057;
+}
+
+.table td {
+  vertical-align: middle;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.dropdown-toggle {
+  border: 1px solid #ced4da;
+}
+
+.dropdown-toggle:hover {
+  background-color: #e9ecef;
+}
+
+.dropdown-item {
+  padding: 0.5rem 1rem;
+}
+
+.dropdown-item:hover {
+  background-color: #f8f9fa;
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 0.375rem 0.75rem;
+}
+
+.alert {
+  border-radius: 0.375rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Estilos específicos para saldos */
+.text-success {
+  color: var(--secondary, #135846) !important;
+}
+
+.text-danger {
+  color: var(--primary, #E23428) !important;
+}
+
+.text-muted {
+  color: #6c757d !important;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .table-responsive {
+    font-size: 0.875rem;
+  }
+  
+  .btn {
+    font-size: 0.875rem;
+    padding: 0.375rem 0.75rem;
+  }
+  
+  .modal-dialog {
+    margin: 0.5rem;
+  }
+}
+
+/* Estilos para o cabeçalho da tabela */
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: #f8f9fa;
+}
+
+/* Estilos para linhas alternadas */
+.table-striped tbody tr:nth-of-type(odd) {
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* Hover nas linhas da tabela */
+.table tbody tr:hover {
+  background-color: rgba(226, 52, 40, 0.05);
+}
+
+/* Estilos para o modal */
+.modal-content {
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.modal-body {
+  padding: 1.5rem;
+}
+
+.modal-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #dee2e6;
+}
+
+/* Estilos para campos obrigatórios */
+.form-label.required::after {
+  content: " *";
+  color: var(--primary, #E23428);
+}
+
+/* Estilos para validação */
+.form-control.is-invalid {
+  border-color: var(--primary, #E23428);
+  box-shadow: 0 0 0 0.2rem rgba(226, 52, 40, 0.25);
+}
+
+.invalid-feedback {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--primary, #E23428);
+}

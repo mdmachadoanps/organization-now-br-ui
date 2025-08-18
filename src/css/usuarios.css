@@ -1,0 +1,71 @@
+.card-title {
+  color: #5a5c69;
+  font-weight: 600;
+}
+
+.form-label {
+  font-weight: 500;
+  color: #5a5c69;
+}
+
+.btn-primary {
+  background-color: #5a5c69;
+  border-color: #5a5c69;
+}
+
+.btn-primary:hover {
+  background-color: #4e4f57;
+  border-color: #4e4f57;
+}
+
+.btn-secondary {
+  background-color: #858796;
+  border-color: #858796;
+}
+
+.btn-secondary:hover {
+  background-color: #717384;
+  border-color: #717384;
+}
+
+.modal-header {
+  background-color: #f8f9fc;
+  border-bottom: 1px solid #e3e6f0;
+}
+
+.modal-title {
+  color: #5a5c69;
+  font-weight: 600;
+}
+
+.table th {
+  background-color: #f8f9fc;
+  border-color: #e3e6f0;
+  color: #5a5c69;
+  font-weight: 600;
+}
+
+.table td {
+  vertical-align: middle;
+}
+
+.dropdown-toggle {
+  border: 1px solid #e3e6f0;
+}
+
+.dropdown-toggle:hover {
+  background-color: #f8f9fc;
+}
+
+.dropdown-item:hover {
+  background-color: #f8f9fc;
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 0.375rem 0.75rem;
+}
+
+.alert {
+  border-radius: 0.35rem;
+}

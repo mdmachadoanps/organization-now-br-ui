@@ -1,0 +1,146 @@
+/* Estilos para o modal de mapa */
+.mapa-rota-modal .modal-xl {
+  max-width: 95%;
+}
+
+.mapa-rota-modal .modal-body {
+  padding: 1.5rem;
+}
+
+/* Estilos para o mapa */
+.mapa-container {
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Estilos para o card de informações */
+.info-card {
+  height: 100%;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.info-card .card-header {
+  background: var(--primary, #E23428);
+  color: white;
+  border: none;
+  border-radius: 8px 8px 0 0;
+}
+
+.info-card .card-body {
+  padding: 1.5rem;
+}
+
+/* Estilos para as informações do cliente */
+.cliente-info h6 {
+  color: var(--primary, #E23428);
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.cliente-info p {
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+/* Estilos para os botões de navegação */
+.nav-buttons .btn {
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.nav-buttons .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.nav-buttons .btn-outline-primary:hover {
+  background-color: var(--primary, #E23428);
+  border-color: var(--primary, #E23428);
+}
+
+.nav-buttons .btn-outline-success:hover {
+  background-color: var(--secondary, #135846);
+  border-color: var(--secondary, #135846);
+}
+
+/* Estilos para as informações da rota */
+.rota-info {
+  background-color: #f8f9fa;
+  border-radius: 6px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.rota-info h6 {
+  color: var(--primary, #E23428);
+  margin-bottom: 0.75rem;
+}
+
+.rota-info p {
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.rota-info strong {
+  color: #495057;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .mapa-rota-modal .modal-xl {
+    max-width: 100%;
+    margin: 0;
+  }
+  
+  .mapa-container {
+    height: 300px;
+  }
+  
+  .info-card .card-body {
+    padding: 1rem;
+  }
+}
+
+/* Animações */
+.mapa-rota-modal .modal-content {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Estilos para os ícones */
+.info-icon {
+  width: 16px;
+  height: 16px;
+  margin-right: 0.5rem;
+  color: #6c757d;
+}
+
+/* Estilos para o status do agendamento */
+.status-badge {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+}
+
+/* Estilos para o endereço */
+.endereco-text {
+  background-color: #e9ecef;
+  padding: 0.5rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}

@@ -1,0 +1,324 @@
+/* Estilos para a página de Contratos */
+
+/* Estilos para widgets de estatísticas */
+.widget-stat {
+  border: none;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.widget-stat:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.widget-stat .card-body {
+  padding: 1.5rem;
+}
+
+.widget-stat .ai-icon {
+  display: flex;
+  align-items: center;
+}
+
+.widget-stat .ai-icon span {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-right: 1rem;
+}
+
+.widget-stat .ai-icon.bg-primary {
+  background: var(--primary, #E23428);
+}
+
+.widget-stat .ai-icon.bg-success {
+  background: var(--secondary, #135846);
+}
+
+.widget-stat .ai-icon.bg-warning {
+  background: #ffc107;
+}
+
+.widget-stat .ai-icon.bg-info {
+  background: #17a2b8;
+}
+
+.widget-stat .media-body h3 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+
+.widget-stat .media-body p {
+  color: #6c757d;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* Estilos para a tabela */
+.table {
+  margin-bottom: 0;
+}
+
+.table th {
+  background-color: #f8f9fa;
+  border-bottom: 2px solid #dee2e6;
+  font-weight: 600;
+  color: #495057;
+  padding: 12px 8px;
+}
+
+.table td {
+  padding: 12px 8px;
+  vertical-align: middle;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.table tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+/* Estilos para botões de ação */
+.btn-xs {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  border-radius: 0.2rem;
+}
+
+.btn-xs.sharp {
+  border-radius: 0;
+}
+
+/* Estilos para o modal de adicionar */
+.add-contact-box {
+  padding: 20px;
+}
+
+.add-contact-content {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.contact-name {
+  position: relative;
+}
+
+.contact-name input,
+.contact-name select,
+.contact-name textarea {
+  width: 100%;
+  border: 1px solid #ced4da;
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.contact-name input:focus,
+.contact-name select:focus,
+.contact-name textarea:focus {
+  border-color: #80bdff;
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Estilos para o card principal */
+.card {
+  border: none;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+}
+
+.card-header {
+  background: #f8f9fa;
+  color: #495057;
+  border-radius: 10px 10px 0 0 !important;
+  border: none;
+  padding: 1.5rem;
+}
+
+.card-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Estilos para badges de status */
+.badge.bg-success {
+  background-color: var(--secondary, #135846) !important;
+}
+
+.badge.bg-warning {
+  background-color: #ffc107 !important;
+  color: #212529 !important;
+}
+
+.badge.bg-danger {
+  background-color: var(--primary, #E23428) !important;
+}
+
+.badge.bg-info {
+  background-color: #17a2b8 !important;
+}
+
+.badge.bg-primary {
+  background-color: var(--primary, #E23428) !important;
+}
+
+.badge.bg-secondary {
+  background-color: var(--secondary, #135846) !important;
+}
+
+/* Estilos para campos de edição inline */
+.table td .form-control,
+.table td .form-select {
+  font-size: 0.875rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid #ced4da;
+  border-radius: 0.375rem;
+}
+
+.table td .form-control:focus,
+.table td .form-select:focus {
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Estilos para detalhes do contrato */
+.contrato-details h6 {
+  color: #007bff;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  border-bottom: 2px solid #e9ecef;
+  padding-bottom: 0.5rem;
+}
+
+.contrato-details p {
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.contrato-details strong {
+  color: #495057;
+  font-weight: 600;
+}
+
+/* Estilos para o modal */
+.modal-header {
+  background: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.modal-title {
+  color: #333;
+  font-weight: 600;
+}
+
+.form-label {
+  font-weight: 500;
+  color: #555;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.btn-primary {
+  background-color: var(--primary, #E23428);
+  border-color: var(--primary, #E23428);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover, #bd241a);
+  border-color: var(--primary-hover, #bd241a);
+}
+
+.btn-secondary {
+  background-color: #6c757d;
+  border-color: #6c757d;
+}
+
+.btn-secondary:hover {
+  background-color: #545b62;
+  border-color: #545b62;
+}
+
+/* Animações */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .card-header {
+    padding: 1rem;
+  }
+
+  .table-responsive {
+    font-size: 0.875rem;
+  }
+
+  .btn-xs {
+    padding: 0.2rem 0.4rem;
+    font-size: 0.7rem;
+  }
+
+  .add-contact-content {
+    max-height: 50vh;
+  }
+
+  .widget-stat .ai-icon span {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+  }
+
+  .widget-stat .media-body h3 {
+    font-size: 1.5rem;
+  }
+}
+
+/* Estilos para o cabeçalho da página */
+.d-sm-flex.align-items-center.justify-content-between.mb-4 {
+  background: #f8f9fa;
+  color: #495057;
+  padding: 1.5rem;
+  border-radius: 10px;
+  margin-bottom: 2rem !important;
+  border: 1px solid #dee2e6;
+}
+
+.d-sm-flex.align-items-center.justify-content-between.mb-4 h1 {
+  color: #495057;
+  margin: 0;
+}
+
+.d-sm-flex.align-items-center.justify-content-between.mb-4 .btn {
+  background: var(--primary, #E23428);
+  border: 1px solid var(--primary, #E23428);
+  color: white;
+}
+
+.d-sm-flex.align-items-center.justify-content-between.mb-4 .btn:hover {
+  background: var(--primary-hover, #bd241a);
+  border-color: var(--primary-hover, #bd241a);
+}
