@@ -1,7 +1,7 @@
 import React,{useState} from "react";
 import { Link, useNavigate } from "react-router-dom";
 import swal from "sweetalert";
-import { connect, useDispatch } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import {
     loadingToggleAction,
     signupAction,
@@ -9,7 +9,7 @@ import {
 // image
 import logo from "../../images/logo.svg";
 
-function Register(props) {
+function Register() {
     const [email, setEmail] = useState('');
     let errorsObj = { email: '', password: '' };
     const [errors, setErrors] = useState(errorsObj);
@@ -17,6 +17,11 @@ function Register(props) {
 
     const navigate = useNavigate();
     const dispatch = useDispatch();
+    
+    // Redux state
+    const errorMessage = useSelector(state => state.auth.errorMessage);
+    const successMessage = useSelector(state => state.auth.successMessage);
+    const showLoading = useSelector(state => state.auth.showLoading);
 
     function onSignUp(e) {
         e.preventDefault();
@@ -52,14 +57,14 @@ function Register(props) {
                         </Link>
                       </div>
                       <h4 className="text-center mb-4 ">Sign up your account</h4>
-                        {props.errorMessage && (
+                        {errorMessage && (
                           <div className=''>
-                            {props.errorMessage}
+                            {errorMessage}
                           </div>
                         )}
-                        {props.successMessage && (
+                        {successMessage && (
                           <div className=''>
-                            {props.successMessage}
+                            {successMessage}
                           </div>
                         )}
                       <form onSubmit={onSignUp}>
@@ -128,13 +133,5 @@ function Register(props) {
     );
 };
 
-const mapStateToProps = (state) => {
-    return {
-        errorMessage: state.auth.errorMessage,
-        successMessage: state.auth.successMessage,
-        showLoading: state.auth.showLoading,
-    };
-};
-
-export default connect(mapStateToProps)(Register);
+export default Register;
 

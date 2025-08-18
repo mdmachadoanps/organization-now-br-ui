@@ -1,77 +1,160 @@
-.card-title {
-  color: #5a5c69;
-  font-weight: 600;
+/* Estilos específicos para a página de Clientes */
+
+/* Avatar dos clientes */
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+    font-size: 16px;
 }
 
-.form-label {
-  font-weight: 500;
-  color: #5a5c69;
+.avatar-title {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.btn-primary {
-  background-color: #5a5c69;
-  border-color: #5a5c69;
+/* Barra de busca */
+.search-bar {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
 }
 
-.btn-primary:hover {
-  background-color: #4e4f57;
-  border-color: #4e4f57;
+.search-bar .form-control {
+    border-radius: 6px 0 0 6px;
+    border-right: none;
 }
 
-.btn-secondary {
-  background-color: #858796;
-  border-color: #858796;
+.search-bar .btn {
+    border-radius: 0 6px 6px 0;
+    border-left: none;
 }
 
-.btn-secondary:hover {
-  background-color: #717384;
-  border-color: #717384;
-}
-
-.modal-header {
-  background-color: #f8f9fc;
-  border-bottom: 1px solid #e3e6f0;
-}
-
-.modal-title {
-  color: #5a5c69;
-  font-weight: 600;
-}
-
+/* Tabela de clientes */
 .table th {
-  background-color: #f8f9fc;
-  border-color: #e3e6f0;
-  color: #5a5c69;
-  font-weight: 600;
+    background-color: #f8f9fa;
+    border-top: none;
+    font-weight: 600;
+    color: #495057;
 }
 
 .table td {
-  vertical-align: middle;
+    vertical-align: middle;
 }
 
-.dropdown-toggle {
-  border: 1px solid #e3e6f0;
-}
-
-.dropdown-toggle:hover {
-  background-color: #f8f9fc;
-}
-
-.dropdown-item:hover {
-  background-color: #f8f9fc;
-}
-
+/* Status badges */
 .badge {
-  font-size: 0.75rem;
-  padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    padding: 0.375rem 0.75rem;
 }
 
-.form-control:focus {
-  border-color: #5a5c69;
-  box-shadow: 0 0 0 0.2rem rgba(90, 92, 105, 0.25);
+/* Botões de ação */
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
 }
 
-.form-select:focus {
-  border-color: #5a5c69;
-  box-shadow: 0 0 0 0.2rem rgba(90, 92, 105, 0.25);
+/* Modal de cliente */
+.modal-lg .modal-body {
+    padding: 1.5rem;
+}
+
+/* Formulário */
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+/* Loading spinner */
+.spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Alertas */
+.alert {
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .search-bar .col-md-8,
+    .search-bar .col-md-4 {
+        margin-bottom: 1rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+    
+    .avatar-sm {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+}
+
+/* Hover effects */
+.table tbody tr:hover {
+    background-color: #f8f9fa;
+    transition: background-color 0.2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    transition: transform 0.2s ease;
+}
+
+/* Animações */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.table tbody tr {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Estilos para campos obrigatórios */
+.form-label.required::after {
+    content: " *";
+    color: #dc3545;
+}
+
+/* Estilos para campos de endereço */
+.address-field {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Estilos para observações */
+.observations-field {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }

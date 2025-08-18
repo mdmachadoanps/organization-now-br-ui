@@ -1,67 +1,49 @@
 import React, { useState, useEffect } from "react";
-import { Card, Button, Modal, Form, Row, Col, Badge, Table, Dropdown } from "react-bootstrap";
+import { useSelector, useDispatch } from 'react-redux';
+import { 
+    loadClientes, 
+    createClienteAction, 
+    updateClienteAction, 
+    deactivateClienteAction,
+    searchClientesAction
+} from '../../store/actions/ClienteActions';
+import { Card, Button, Modal, Form, Row, Col, Badge, Table, Alert, Dropdown } from "react-bootstrap";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import PageTitle from "../layouts/PageTitle";
 import "../../css/clientes.css";
 
 const Clientes = () => {
+  const dispatch = useDispatch();
+  const { clientes, loading, error, successMessage, searchResults } = useSelector(state => state.clientes);
+  
   const [showModal, setShowModal] = useState(false);
   const [editingCliente, setEditingCliente] = useState(null);
-  const [clientes, setClientes] = useState([]);
+  const [showSuccessAlert, setShowSuccessAlert] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showSearchResults, setShowSearchResults] = useState(false);
+  
   const [formData, setFormData] = useState({
     nome: "",
-    tipo: "pessoa_fisica", // pessoa_fisica ou pessoa_juridica
-    cpfCnpj: "",
-    rg: "",
-    dataNascimento: "",
-    telefone: "",
     email: "",
+    telefone: "",
     endereco: "",
-    cidade: "",
-    estado: "",
-    cep: "",
+    cnpj: "",
     observacoes: "",
     ativo: true
   });
 
-  // Mock data para clientes
+  // Carregar clientes ao montar o componente
   useEffect(() => {
-    const mockClientes = [
-      {
-        id: 1,
-        nome: "Empresa ABC Ltda",
-        tipo: "pessoa_juridica",
-        cpfCnpj: "12.345.678/0001-90",
-        rg: "",
-        dataNascimento: "",
-        telefone: "(11) 3333-3333",
-        email: "contato@abc.com.br",
-        endereco: "Av. Paulista, 1000",
-        cidade: "São Paulo",
-        estado: "SP",
-        cep: "01310-100",
-        observacoes: "Cliente corporativo",
-        ativo: true
-      },
-      {
-        id: 2,
-        nome: "João da Silva",
-        tipo: "pessoa_fisica",
-        cpfCnpj: "123.456.789-00",
-        rg: "12.345.678-9",
-        dataNascimento: "1980-05-15",
-        telefone: "(11) 99999-9999",
-        email: "joao@email.com",
-        endereco: "Rua das Flores, 123",
-        cidade: "São Paulo",
-        estado: "SP",
-        cep: "01234-567",
-        observacoes: "Cliente residencial",
-        ativo: true
-      }
-    ];
-    setClientes(mockClientes);
-  }, []);
+    dispatch(loadClientes());
+  }, [dispatch]);
+
+  // Mostrar mensagem de sucesso
+  useEffect(() => {
+    if (successMessage) {
+      setShowSuccessAlert(true);
+      setTimeout(() => setShowSuccessAlert(false), 5000);
+    }
+  }, [successMessage]);
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -73,62 +55,93 @@ const Clientes = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    if (editingCliente) {
-      // Editar cliente existente
-      setClientes(prev => prev.map(cliente => 
-        cliente.id === editingCliente.id 
-          ? { ...cliente, ...formData }
-          : cliente
-      ));
-    } else {
-      // Novo cliente
-      const newCliente = {
-        id: Date.now(),
-        ...formData
-      };
-      setClientes(prev => [...prev, newCliente]);
+    
+    // Validações
+    if (!formData.nome.trim()) {
+      alert("Nome é obrigatório!");
+      return;
     }
-
-    resetForm();
-    setShowModal(false);
+    
+    if (!formData.email.trim()) {
+      alert("Email é obrigatório!");
+      return;
+    }
+    
+    try {
+      const clienteData = {
+        nome: formData.nome.trim(),
+        email: formData.email.trim(),
+        telefone: formData.telefone.trim(),
+        endereco: formData.endereco.trim(),
+        cnpj: formData.cnpj.trim(),
+        observacoes: formData.observacoes.trim()
+      };
+      
+      if (editingCliente) {
+        dispatch(updateClienteAction(editingCliente.id, clienteData));
+      } else {
+        dispatch(createClienteAction(clienteData));
+      }
+      
+      resetForm();
+      setShowModal(false);
+    } catch (error) {
+      console.error('Erro ao salvar cliente:', error);
+    }
   };
 
   const handleEdit = (cliente) => {
     setEditingCliente(cliente);
-    setFormData(cliente);
+    setFormData({
+      nome: cliente.nome,
+      email: cliente.email,
+      telefone: cliente.telefone || "",
+      endereco: cliente.endereco || "",
+      cnpj: cliente.cnpj || "",
+      observacoes: cliente.observacoes || "",
+      ativo: cliente.ativo
+    });
     setShowModal(true);
   };
 
-  const handleDelete = (clienteId) => {
-    if (window.confirm("Tem certeza que deseja excluir este cliente?")) {
-      setClientes(prev => prev.filter(cliente => cliente.id !== clienteId));
+  const handleDelete = async (clienteId) => {
+    if (window.confirm("Tem certeza que deseja desativar este cliente?")) {
+      try {
+        await dispatch(deactivateClienteAction(clienteId));
+      } catch (error) {
+        console.error('Erro ao desativar cliente:', error);
+      }
     }
+  };
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (searchTerm.trim()) {
+      dispatch(searchClientesAction(searchTerm.trim()));
+      setShowSearchResults(true);
+    } else {
+      setShowSearchResults(false);
+      dispatch(loadClientes());
+    }
+  };
+
+  const handleClearSearch = () => {
+    setSearchTerm('');
+    setShowSearchResults(false);
+    dispatch(loadClientes());
   };
 
   const resetForm = () => {
     setFormData({
       nome: "",
-      tipo: "pessoa_fisica",
-      cpfCnpj: "",
-      rg: "",
-      dataNascimento: "",
-      telefone: "",
       email: "",
+      telefone: "",
       endereco: "",
-      cidade: "",
-      estado: "",
-      cep: "",
+      cnpj: "",
       observacoes: "",
       ativo: true
     });
     setEditingCliente(null);
-  };
-
-  const getTipoBadge = (tipo) => {
-    return tipo === 'pessoa_fisica' ? 
-      <Badge bg="info">Pessoa Física</Badge> : 
-      <Badge bg="warning">Pessoa Jurídica</Badge>;
   };
 
   const getStatusBadge = (ativo) => {
@@ -142,12 +155,25 @@ const Clientes = () => {
     setShowModal(true);
   };
 
-  const getCpfCnpjLabel = () => {
-    return formData.tipo === 'pessoa_fisica' ? 'CPF *' : 'CNPJ *';
+  // Dados para exibição (busca ou todos)
+  const displayClientes = showSearchResults ? searchResults : clientes;
+
+  // Formatar CNPJ
+  const formatCNPJ = (cnpj) => {
+    if (!cnpj) return '-';
+    // Formato: XX.XXX.XXX/XXXX-XX
+    return cnpj.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
   };
 
-  const getCpfCnpjPlaceholder = () => {
-    return formData.tipo === 'pessoa_fisica' ? '000.000.000-00' : '00.000.000/0000-00';
+  // Formatar telefone
+  const formatTelefone = (telefone) => {
+    if (!telefone) return '-';
+    // Formato: (XX) XXXXX-XXXX
+    const cleaned = telefone.replace(/\D/g, '');
+    if (cleaned.length === 11) {
+      return `(${cleaned.slice(0,2)}) ${cleaned.slice(2,7)}-${cleaned.slice(7)}`;
+    }
+    return telefone;
   };
 
   return (
@@ -158,62 +184,158 @@ const Clientes = () => {
         pageContent="Gestão de Clientes"
       />
       
+      {/* Alertas */}
+      {showSuccessAlert && successMessage && (
+        <Alert variant="success" dismissible onClose={() => setShowSuccessAlert(false)}>
+          {successMessage}
+        </Alert>
+      )}
+      
+      {error && (
+        <Alert variant="danger" dismissible onClose={() => dispatch({ type: 'CLIENTES_ERROR', payload: null })}>
+          {error}
+        </Alert>
+      )}
+      
+      {/* Barra de Busca */}
+      <Card className="mb-4">
+        <Card.Body>
+          <Form onSubmit={handleSearch}>
+            <Row>
+              <Col md={8}>
+                <Form.Group>
+                  <Form.Label>Buscar Cliente</Form.Label>
+                  <div className="input-group">
+                    <Form.Control
+                      type="text"
+                      placeholder="Nome, email ou CNPJ..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                    <Button variant="primary" type="submit" disabled={loading}>
+                      <i className="fas fa-search"></i>
+                    </Button>
+                  </div>
+                </Form.Group>
+              </Col>
+              <Col md={4} className="d-flex align-items-end">
+                {showSearchResults && (
+                  <Button 
+                    variant="outline-secondary" 
+                    onClick={handleClearSearch}
+                    className="me-2"
+                  >
+                    <i className="fas fa-times me-2"></i>Limpar Busca
+                  </Button>
+                )}
+                <Button 
+                  variant="success" 
+                  onClick={() => dispatch(loadClientes())}
+                  disabled={loading}
+                >
+                  <i className="fas fa-sync-alt me-2"></i>Atualizar
+                </Button>
+              </Col>
+            </Row>
+          </Form>
+        </Card.Body>
+      </Card>
+      
       <div className="row">
         <div className="col-12">
           <Card>
             <Card.Header className="d-flex justify-content-between align-items-center">
-              <h4 className="card-title">Lista de Clientes</h4>
-              <Button variant="primary" onClick={openNewClienteModal}>
+              <h4 className="card-title">
+                {showSearchResults ? 'Resultados da Busca' : 'Lista de Clientes'}
+                {showSearchResults && searchResults.length > 0 && (
+                  <Badge bg="info" className="ms-2">{searchResults.length} resultado(s)</Badge>
+                )}
+              </h4>
+              <Button variant="primary" onClick={openNewClienteModal} disabled={loading}>
                 <i className="fas fa-plus me-2"></i>Novo Cliente
               </Button>
             </Card.Header>
             <Card.Body>
               <PerfectScrollbar style={{ height: "600px" }}>
-                <Table responsive hover>
-                  <thead>
-                    <tr>
-                      <th>Nome/Razão Social</th>
-                      <th>Tipo</th>
-                      <th>CPF/CNPJ</th>
-                      <th>Telefone</th>
-                      <th>Email</th>
-                      <th>Cidade</th>
-                      <th>Status</th>
-                      <th>Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {clientes.map(cliente => (
-                      <tr key={cliente.id}>
-                        <td>{cliente.nome}</td>
-                        <td>{getTipoBadge(cliente.tipo)}</td>
-                        <td>{cliente.cpfCnpj}</td>
-                        <td>{cliente.telefone}</td>
-                        <td>{cliente.email}</td>
-                        <td>{cliente.cidade}</td>
-                        <td>{getStatusBadge(cliente.ativo)}</td>
-                        <td>
-                          <Dropdown>
-                            <Dropdown.Toggle variant="outline-secondary" size="sm">
-                              <i className="fas fa-ellipsis-v"></i>
-                            </Dropdown.Toggle>
-                            <Dropdown.Menu>
-                              <Dropdown.Item onClick={() => handleEdit(cliente)}>
-                                <i className="fas fa-edit me-2"></i>Editar
-                              </Dropdown.Item>
-                              <Dropdown.Item 
-                                onClick={() => handleDelete(cliente.id)}
-                                className="text-danger"
-                              >
-                                <i className="fas fa-trash me-2"></i>Excluir
-                              </Dropdown.Item>
-                            </Dropdown.Menu>
-                          </Dropdown>
-                        </td>
+                {loading ? (
+                  <div className="text-center py-5">
+                    <div className="spinner-border text-primary" role="status">
+                      <span className="visually-hidden">Carregando...</span>
+                    </div>
+                    <p className="mt-3">Carregando clientes...</p>
+                  </div>
+                ) : (
+                  <Table responsive hover>
+                    <thead>
+                      <tr>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Telefone</th>
+                        <th>CNPJ</th>
+                        <th>Endereço</th>
+                        <th>Status</th>
+                        <th>Data Criação</th>
+                        <th>Ações</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </Table>
+                    </thead>
+                    <tbody>
+                      {displayClientes.length === 0 ? (
+                        <tr>
+                          <td colSpan="8" className="text-center py-4">
+                            {showSearchResults ? 'Nenhum cliente encontrado na busca' : 'Nenhum cliente cadastrado'}
+                          </td>
+                        </tr>
+                      ) : (
+                        displayClientes.map(cliente => (
+                          <tr key={cliente.id}>
+                            <td>
+                              <div className="d-flex align-items-center">
+                                <div className="avatar avatar-sm me-3">
+                                  <div className="avatar-title rounded-circle bg-info">
+                                    {cliente.nome.charAt(0).toUpperCase()}
+                                  </div>
+                                </div>
+                                <div>
+                                  <h6 className="mb-0">{cliente.nome}</h6>
+                                  <small className="text-muted">ID: {cliente.id}</small>
+                                </div>
+                              </div>
+                            </td>
+                            <td>{cliente.email}</td>
+                            <td>{formatTelefone(cliente.telefone)}</td>
+                            <td>{formatCNPJ(cliente.cnpj)}</td>
+                            <td>
+                              <div className="text-truncate" style={{ maxWidth: '200px' }} title={cliente.endereco || '-'}>
+                                {cliente.endereco || '-'}
+                              </div>
+                            </td>
+                            <td>{getStatusBadge(cliente.ativo)}</td>
+                            <td>{cliente.dataCriacao ? new Date(cliente.dataCriacao).toLocaleDateString('pt-BR') : '-'}</td>
+                            <td>
+                              <Dropdown>
+                                <Dropdown.Toggle variant="outline-secondary" size="sm">
+                                  <i className="fas fa-ellipsis-v"></i>
+                                </Dropdown.Toggle>
+                                <Dropdown.Menu>
+                                  <Dropdown.Item onClick={() => handleEdit(cliente)}>
+                                    <i className="fas fa-edit me-2"></i>Editar
+                                  </Dropdown.Item>
+                                  <Dropdown.Item 
+                                    onClick={() => handleDelete(cliente.id)}
+                                    className="text-danger"
+                                    disabled={!cliente.ativo}
+                                  >
+                                    <i className="fas fa-trash me-2"></i>Excluir
+                                  </Dropdown.Item>
+                                </Dropdown.Menu>
+                              </Dropdown>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </Table>
+                )}
               </PerfectScrollbar>
             </Card.Body>
           </Card>
@@ -221,7 +343,7 @@ const Clientes = () => {
       </div>
 
       {/* Modal para cliente */}
-      <Modal show={showModal} onHide={() => setShowModal(false)} size="xl">
+      <Modal show={showModal} onHide={() => setShowModal(false)} size="lg">
         <Modal.Header closeButton>
           <Modal.Title>
             {editingCliente ? 'Editar Cliente' : 'Novo Cliente'}
@@ -230,7 +352,7 @@ const Clientes = () => {
         <Form onSubmit={handleSubmit}>
           <Modal.Body>
             <Row>
-              <Col md={8}>
+              <Col md={6}>
                 <Form.Group className="mb-3">
                   <Form.Label>Nome/Razão Social *</Form.Label>
                   <Form.Control
@@ -239,91 +361,19 @@ const Clientes = () => {
                     value={formData.nome}
                     onChange={handleInputChange}
                     required
-                    placeholder={formData.tipo === 'pessoa_fisica' ? 'Nome completo' : 'Razão social'}
-                  />
-                </Form.Group>
-              </Col>
-              <Col md={4}>
-                <Form.Group className="mb-3">
-                  <Form.Label>Tipo de Pessoa *</Form.Label>
-                  <Form.Select
-                    name="tipo"
-                    value={formData.tipo}
-                    onChange={handleInputChange}
-                    required
-                  >
-                    <option value="pessoa_fisica">Pessoa Física</option>
-                    <option value="pessoa_juridica">Pessoa Jurídica</option>
-                  </Form.Select>
-                </Form.Group>
-              </Col>
-            </Row>
-            
-            <Row>
-              <Col md={6}>
-                <Form.Group className="mb-3">
-                  <Form.Label>{getCpfCnpjLabel()}</Form.Label>
-                  <Form.Control
-                    type="text"
-                    name="cpfCnpj"
-                    value={formData.cpfCnpj}
-                    onChange={handleInputChange}
-                    required
-                    placeholder={getCpfCnpjPlaceholder()}
-                  />
-                </Form.Group>
-              </Col>
-              {formData.tipo === 'pessoa_fisica' && (
-                <>
-                  <Col md={3}>
-                    <Form.Group className="mb-3">
-                      <Form.Label>RG</Form.Label>
-                      <Form.Control
-                        type="text"
-                        name="rg"
-                        value={formData.rg}
-                        onChange={handleInputChange}
-                        placeholder="00.000.000-0"
-                      />
-                    </Form.Group>
-                  </Col>
-                  <Col md={3}>
-                    <Form.Group className="mb-3">
-                      <Form.Label>Data de Nascimento</Form.Label>
-                      <Form.Control
-                        type="date"
-                        name="dataNascimento"
-                        value={formData.dataNascimento}
-                        onChange={handleInputChange}
-                      />
-                    </Form.Group>
-                  </Col>
-                </>
-              )}
-            </Row>
-            
-            <Row>
-              <Col md={6}>
-                <Form.Group className="mb-3">
-                  <Form.Label>Telefone *</Form.Label>
-                  <Form.Control
-                    type="tel"
-                    name="telefone"
-                    value={formData.telefone}
-                    onChange={handleInputChange}
-                    required
-                    placeholder="(11) 99999-9999"
+                    placeholder="Nome completo ou razão social"
                   />
                 </Form.Group>
               </Col>
               <Col md={6}>
                 <Form.Group className="mb-3">
-                  <Form.Label>Email</Form.Label>
+                  <Form.Label>Email *</Form.Label>
                   <Form.Control
                     type="email"
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
+                    required
                     placeholder="email@exemplo.com"
                   />
                 </Form.Group>
@@ -331,84 +381,42 @@ const Clientes = () => {
             </Row>
             
             <Row>
-              <Col md={8}>
+              <Col md={6}>
                 <Form.Group className="mb-3">
-                  <Form.Label>Endereço</Form.Label>
+                  <Form.Label>Telefone</Form.Label>
                   <Form.Control
-                    type="text"
-                    name="endereco"
-                    value={formData.endereco}
+                    type="tel"
+                    name="telefone"
+                    value={formData.telefone}
                     onChange={handleInputChange}
-                    placeholder="Rua, número, complemento"
+                    placeholder="(11) 99999-9999"
                   />
                 </Form.Group>
               </Col>
-              <Col md={4}>
+              <Col md={6}>
                 <Form.Group className="mb-3">
-                  <Form.Label>CEP</Form.Label>
+                  <Form.Label>CNPJ</Form.Label>
                   <Form.Control
                     type="text"
-                    name="cep"
-                    value={formData.cep}
+                    name="cnpj"
+                    value={formData.cnpj}
                     onChange={handleInputChange}
-                    placeholder="00000-000"
+                    placeholder="00.000.000/0000-00"
                   />
                 </Form.Group>
               </Col>
             </Row>
             
-            <Row>
-              <Col md={6}>
-                <Form.Group className="mb-3">
-                  <Form.Label>Cidade</Form.Label>
-                  <Form.Control
-                    type="text"
-                    name="cidade"
-                    value={formData.cidade}
-                    onChange={handleInputChange}
-                  />
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group className="mb-3">
-                  <Form.Label>Estado</Form.Label>
-                  <Form.Select
-                    name="estado"
-                    value={formData.estado}
-                    onChange={handleInputChange}
-                  >
-                    <option value="">Selecione</option>
-                    <option value="AC">Acre</option>
-                    <option value="AL">Alagoas</option>
-                    <option value="AP">Amapá</option>
-                    <option value="AM">Amazonas</option>
-                    <option value="BA">Bahia</option>
-                    <option value="CE">Ceará</option>
-                    <option value="DF">Distrito Federal</option>
-                    <option value="ES">Espírito Santo</option>
-                    <option value="GO">Goiás</option>
-                    <option value="MA">Maranhão</option>
-                    <option value="MT">Mato Grosso</option>
-                    <option value="MS">Mato Grosso do Sul</option>
-                    <option value="MG">Minas Gerais</option>
-                    <option value="PA">Pará</option>
-                    <option value="PB">Paraíba</option>
-                    <option value="PR">Paraná</option>
-                    <option value="PE">Pernambuco</option>
-                    <option value="PI">Piauí</option>
-                    <option value="RJ">Rio de Janeiro</option>
-                    <option value="RN">Rio Grande do Norte</option>
-                    <option value="RS">Rio Grande do Sul</option>
-                    <option value="RO">Rondônia</option>
-                    <option value="RR">Roraima</option>
-                    <option value="SC">Santa Catarina</option>
-                    <option value="SP">São Paulo</option>
-                    <option value="SE">Sergipe</option>
-                    <option value="TO">Tocantins</option>
-                  </Form.Select>
-                </Form.Group>
-              </Col>
-            </Row>
+            <Form.Group className="mb-3">
+              <Form.Label>Endereço</Form.Label>
+              <Form.Control
+                type="text"
+                name="endereco"
+                value={formData.endereco}
+                onChange={handleInputChange}
+                placeholder="Endereço completo"
+              />
+            </Form.Group>
             
             <Form.Group className="mb-3">
               <Form.Label>Observações</Form.Label>
@@ -418,7 +426,7 @@ const Clientes = () => {
                 name="observacoes"
                 value={formData.observacoes}
                 onChange={handleInputChange}
-                placeholder="Informações adicionais sobre o cliente..."
+                placeholder="Observações adicionais sobre o cliente"
               />
             </Form.Group>
             
@@ -437,8 +445,15 @@ const Clientes = () => {
             <Button variant="secondary" onClick={() => setShowModal(false)}>
               Cancelar
             </Button>
-            <Button variant="primary" type="submit">
-              {editingCliente ? 'Atualizar' : 'Salvar'} Cliente
+            <Button variant="primary" type="submit" disabled={loading}>
+              {loading ? (
+                <>
+                  <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  Salvando...
+                </>
+              ) : (
+                `${editingCliente ? 'Atualizar' : 'Salvar'} Cliente`
+              )}
             </Button>
           </Modal.Footer>
         </Form>

@@ -12,10 +12,13 @@ export const LOGIN_CONFIRMED_ACTION = '[login action] confirmed login';
 export const LOGIN_FAILED_ACTION = '[login action] failed login';
 export const LOGOUT_ACTION = '[Logout action] logout action';
 
-export function signupAction(email, password, nome, navigate) {
+export function signupAction(signupData, navigate) {
     return (dispatch) => {
-        signUp(email, password, nome)
+        console.log('🔐 Signup action com dados:', signupData);
+        
+        signUp(signupData)
         .then((response) => {
+            console.log('🔐 Signup bem-sucedido:', response.data);
             saveTokenInLocalStorage(response.data);
             runLogoutTimer(
                 dispatch,
@@ -26,10 +29,23 @@ export function signupAction(email, password, nome, navigate) {
             navigate('/dashboard');
         })
         .catch((error) => {
+            console.error('🔐 Erro no signup:', error);
             const errorMessage = formatError(error.response?.data || error.message);
             dispatch(signupFailedAction(errorMessage));
         });
     };
+}
+
+// Método antigo para compatibilidade (deprecated)
+export function signupActionOld(email, password, nome, telefone, perfil, navigate) {
+    console.warn('🔐 signupActionOld está deprecated. Use signupAction com objeto completo.');
+    return signupAction({
+        email,
+        senha: password,
+        nome,
+        telefone,
+        perfil
+    }, navigate);
 }
 
 export function Logout(navigate) {
@@ -45,12 +61,19 @@ export function loginAction(email, password, navigate) {
     return (dispatch) => {
         login(email, password)
             .then((response) => { 
+                console.log('🔐 Resposta completa:', response.data);
+                console.log('🔐 expiresIn:', response.data.expiresIn);
+                console.log('🔐 Timer calculado:', response.data.expiresIn * 1000);
+                
                 saveTokenInLocalStorage(response.data);
-                runLogoutTimer(
-                    dispatch,
-                    response.data.expiresIn * 1000,
-                    navigate,
-                );
+                
+                // Comentado temporariamente para evitar logout automático
+                // runLogoutTimer(
+                //     dispatch,
+                //     response.data.expiresIn * 1000,
+                //     navigate,
+                // );
+                
                 dispatch(loginConfirmedAction(response.data));
                 navigate('/dashboard');                
             })
@@ -96,15 +119,17 @@ export function loadingToggleAction(status) {
     };
 }
 
-// Helper function to format errors
-function formatError(errorData) {
-    if (typeof errorData === 'string') {
-        return errorData;
+function formatError(error) {
+    if (typeof error === 'string') {
+        return error;
     }
-    
-    if (errorData && errorData.message) {
-        return errorData.message;
+    if (error && typeof error === 'object') {
+        if (error.message) {
+            return error.message;
+        }
+        if (error.error) {
+            return error.error;
+        }
     }
-    
-    return 'Erro desconhecido. Tente novamente.';
+    return 'Erro desconhecido';
 }

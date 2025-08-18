@@ -1,24 +1,36 @@
-import React, { useState } from 'react'
-import { connect, useDispatch } from 'react-redux';
+import React, { useState, useEffect } from 'react'
+import { useSelector, useDispatch } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom'
 import { loadingToggleAction, loginAction, signupAction } from '../../store/actions/AuthActions';
+import { testBackendConnection, testSimpleEndpoint } from '../../services/AuthService';
 
 // image
 import logo from "../../images/logo.svg";
 import loginbg from "../../images/pic1.png";
 
-function Login(props) {
-    const [email, setEmail] = useState('demo@example.com');
+function Login() {
+    console.log('🔐 Login component rendering...'); // Debug log
+    
+    const [email, setEmail] = useState('admin@limpezateste.com.br');
     const [password, setPassword] = useState('123456');
     const [showSignup, setShowSignup] = useState(false);
+    const [showEmpresaSelection, setShowEmpresaSelection] = useState(false);
     
     // Signup form state
     const [signupData, setSignupData] = useState({
         nome: '',
         email: '',
         senha: '',
-        confirmarSenha: ''
+        confirmarSenha: '',
+        telefone: '',
+        perfil: 'FUNCIONARIO',
+        empresa: null
     });
+    
+    // Empresa selection state
+    const [empresas, setEmpresas] = useState([]);
+    const [selectedEmpresa, setSelectedEmpresa] = useState(null);
+    const [loadingEmpresas, setLoadingEmpresas] = useState(false);
     
     let errorsObj = { email: '', password: '' };
     const [errors, setErrors] = useState(errorsObj);
@@ -27,8 +39,42 @@ function Login(props) {
     const navigate = useNavigate();
     const dispatch = useDispatch();
     
+    // Redux state
+    const errorMessage = useSelector(state => state.auth.errorMessage);
+    const successMessage = useSelector(state => state.auth.successMessage);
+    const showLoading = useSelector(state => state.auth.showLoading);
+    
+    useEffect(() => {
+        console.log('🔐 Login component mounted');
+        console.log('🔐 Redux state:', { errorMessage, successMessage, showLoading });
+        
+        // Carregar empresas disponíveis
+        loadEmpresas();
+    }, [errorMessage, successMessage, showLoading]);
+
+    // Carregar empresas disponíveis
+    const loadEmpresas = async () => {
+        try {
+            setLoadingEmpresas(true);
+            const response = await fetch('http://localhost:8080/api/empresas');
+            if (response.ok) {
+                const data = await response.json();
+                setEmpresas(data);
+                console.log('🏢 Empresas carregadas:', data);
+            } else {
+                console.error('❌ Erro ao carregar empresas:', response.status);
+            }
+        } catch (error) {
+            console.error('❌ Erro ao carregar empresas:', error);
+        } finally {
+            setLoadingEmpresas(false);
+        }
+    };
+
     function onLogin(e) {
         e.preventDefault();
+        console.log('🔐 Login attempt with:', { email, password });
+        
         let error = false;
         const errorObj = { ...errorsObj };
         if (email === '') {
@@ -49,6 +95,8 @@ function Login(props) {
 
     function onSignup(e) {
         e.preventDefault();
+        console.log('🔐 Signup attempt with:', signupData);
+        
         let error = false;
         const errorObj = {};
         
@@ -59,17 +107,30 @@ function Login(props) {
         if (signupData.email === '') {
             errorObj.email = 'Email é obrigatório';
             error = true;
+        } else if (!/\S+@\S+\.\S+/.test(signupData.email)) {
+            errorObj.email = 'Email inválido';
+            error = true;
         }
         if (signupData.senha === '') {
             errorObj.senha = 'Senha é obrigatória';
             error = true;
+        } else if (signupData.senha.length < 6) {
+            errorObj.senha = 'Senha deve ter pelo menos 6 caracteres';
+            error = true;
         }
-        if (signupData.senha !== signupData.confirmarSenha) {
+        if (signupData.confirmarSenha === '') {
+            errorObj.confirmarSenha = 'Confirmação de senha é obrigatória';
+            error = true;
+        } else if (signupData.senha !== signupData.confirmarSenha) {
             errorObj.confirmarSenha = 'Senhas não coincidem';
             error = true;
         }
-        if (signupData.senha.length < 6) {
-            errorObj.senha = 'Senha deve ter pelo menos 6 caracteres';
+        if (signupData.telefone === '') {
+            errorObj.telefone = 'Telefone é obrigatório';
+            error = true;
+        }
+        if (signupData.empresa === null) {
+            errorObj.empresa = 'Empresa é obrigatória';
             error = true;
         }
         
@@ -78,11 +139,17 @@ function Login(props) {
             return;
         }
         
+        // Preparar dados para signup incluindo empresa
+        const signupPayload = {
+            ...signupData,
+            empresa: { id: signupData.empresa }
+        };
+        
         dispatch(loadingToggleAction(true));
-        dispatch(signupAction(signupData.email, signupData.senha, signupData.nome, navigate));
+        dispatch(signupAction(signupPayload, navigate));
     }
 
-    const handleSignupChange = (e) => {
+    const handleSignupInputChange = (e) => {
         const { name, value } = e.target;
         setSignupData(prev => ({
             ...prev,
@@ -90,176 +157,288 @@ function Login(props) {
         }));
     };
 
+    const handleEmpresaChange = (e) => {
+        const empresaId = parseInt(e.target.value);
+        setSignupData(prev => ({
+            ...prev,
+            empresa: empresaId
+        }));
+    };
+
+    const toggleSignup = () => {
+        setShowSignup(!showSignup);
+        setSignupData({
+            nome: '',
+            email: '',
+            senha: '',
+            confirmarSenha: '',
+            telefone: '',
+            perfil: 'FUNCIONARIO',
+            empresa: null
+        });
+        setSignupErrors({});
+    };
+
+    const toggleEmpresaSelection = () => {
+        setShowEmpresaSelection(!showEmpresaSelection);
+    };
+
     return (
-        <div className="authincation d-flex flex-column flex-lg-row flex-column-fluid">
-            <div className="login-aside text-center d-flex flex-column flex-row-auto">
-                <div className="d-flex flex-column-auto flex-column pt-lg-40 pt-15">
-                    <div className="text-center mb-4 pt-5">
-                        <img src={logo} alt="" />
-                    </div>
-                    <h3 className="mb-2">Bem-vindo de volta!</h3>
-                    <p>Sistema de Gestão de Agendamentos<br />Organization Now BR</p>
+        <div className="auth-wrapper">
+            <div className="auth-content">
+                <div className="auth-bg">
+                    <span className="r"></span>
+                    <span className="r s"></span>
+                    <span className="r s"></span>
+                    <span className="r"></span>
                 </div>
-                <div className="aside-image" style={{backgroundImage:"url(" + loginbg + ")"}}></div>
-            </div>
-            <div className="container flex-row-fluid d-flex flex-column justify-content-center position-relative overflow-hidden p-7 mx-auto">
-                <div className="d-flex justify-content-center h-100 align-items-center">
-                    <div className="authincation-content style-2">
-                        <div className="row no-gutters">
-                            <div className="col-xl-12 tab-content">
-                                <div id="sign-in" className="auth-form form-validation">
-                                    {props.errorMessage && (
-                                        <div className='bg-red-300 text-red-900 border border-red-900 p-3 my-2 rounded'>
-                                            {props.errorMessage}
+                <form className="card" onSubmit={onLogin}>
+                    <div className="card-body text-center">
+                        <div className="mb-4">
+                            <img src={logo} alt="Logo" className="img-fluid mb-4" style={{ maxHeight: '60px' }} />
+                        </div>
+                        <h3 className="mb-4">Login</h3>
+                        
+                        {errorMessage && (
+                            <div className="alert alert-danger" role="alert">
+                                {errorMessage}
+                            </div>
+                        )}
+                        
+                        {successMessage && (
+                            <div className="alert alert-success" role="alert">
+                                {successMessage}
+                            </div>
+                        )}
+                        
+                        <div className="input-group mb-3">
+                            <input 
+                                type="email" 
+                                className={`form-control ${errors.email ? 'is-invalid' : ''}`}
+                                placeholder="Email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                            />
+                            {errors.email && <div className="invalid-feedback">{errors.email}</div>}
+                        </div>
+                        
+                        <div className="input-group mb-4">
+                            <input 
+                                type="password" 
+                                className={`form-control ${errors.password ? 'is-invalid' : ''}`}
+                                placeholder="Senha"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                            />
+                            {errors.password && <div className="invalid-feedback">{errors.password}</div>}
+                        </div>
+                        
+                        <button 
+                            className="btn btn-primary shadow-2 mb-4" 
+                            type="submit"
+                            disabled={showLoading}
+                        >
+                            {showLoading ? (
+                                <>
+                                    <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                    Entrando...
+                                </>
+                            ) : (
+                                'Entrar'
+                            )}
+                        </button>
+                        
+                        <p className="mb-2 text-muted">
+                            Não tem uma conta?{' '}
+                            <button 
+                                type="button" 
+                                className="btn btn-link p-0" 
+                                onClick={toggleSignup}
+                            >
+                                Cadastre-se
+                            </button>
+                        </p>
+                        
+                        <div className="mt-3">
+                            <button 
+                                type="button" 
+                                className="btn btn-outline-info btn-sm"
+                                onClick={toggleEmpresaSelection}
+                            >
+                                {showEmpresaSelection ? 'Ocultar' : 'Ver'} Empresas Disponíveis
+                            </button>
+                        </div>
+                        
+                        {showEmpresaSelection && (
+                            <div className="mt-3 p-3 border rounded bg-light">
+                                <h6>🏢 Empresas Disponíveis:</h6>
+                                {loadingEmpresas ? (
+                                    <div className="text-center">
+                                        <div className="spinner-border spinner-border-sm" role="status">
+                                            <span className="visually-hidden">Carregando...</span>
                                         </div>
-                                    )}
-                                    {props.successMessage && (
-                                        <div className='bg-green-300 text-green-900 border border-green-900 p-3 my-2 rounded'>
-                                            {props.successMessage}
-                                        </div>
-                                    )}
-                                    
-                                    {/* Login Form */}
-                                    {!showSignup && (
-                                        <form onSubmit={onLogin} className="form-validate">
-                                            <h3 className="text-center mb-4 text-black">Entrar na sua conta</h3>
-                                            <div className="form-group mb-3">
-                                                <label className="mb-1" htmlFor="val-email"><strong>Email</strong></label>
-                                                <div>
-                                                    <input 
-                                                        type="email" 
-                                                        className="form-control"
-                                                        value={email}
-                                                        onChange={(e) => setEmail(e.target.value)}
-                                                        placeholder="Digite seu email"
-                                                    />
-                                                </div>
-                                                {errors.email && <div className="text-danger fs-12">{errors.email}</div>}
+                                        <small>Carregando empresas...</small>
+                                    </div>
+                                ) : empresas.length > 0 ? (
+                                    <div className="text-start">
+                                        {empresas.map(empresa => (
+                                            <div key={empresa.id} className="mb-2">
+                                                <strong>{empresa.nomeFantasia}</strong>
+                                                <br />
+                                                <small className="text-muted">
+                                                    CNPJ: {empresa.cnpj} | Email: {empresa.email}
+                                                </small>
                                             </div>
-                                            <div className="form-group mb-3">
-                                                <label className="mb-1"><strong>Senha</strong></label>
-                                                <input
-                                                    type="password"
-                                                    className="form-control"
-                                                    value={password}
-                                                    placeholder="Digite sua senha"
-                                                    onChange={(e) => setPassword(e.target.value)}
-                                                />
-                                                {errors.password && <div className="text-danger fs-12">{errors.password}</div>}
-                                            </div>
-                                            <div className="text-center form-group mb-3">
-                                                <button 
-                                                    type="submit" 
-                                                    className="btn btn-primary btn-block"
-                                                    disabled={props.showLoading}
-                                                >
-                                                    {props.showLoading ? 'Entrando...' : 'Entrar'}
-                                                </button>
-                                            </div>
-                                        </form>
-                                    )}
-
-                                    {/* Signup Form */}
-                                    {showSignup && (
-                                        <form onSubmit={onSignup} className="form-validate">
-                                            <h3 className="text-center mb-4 text-black">Criar nova conta</h3>
-                                            <div className="form-group mb-3">
-                                                <label className="mb-1"><strong>Nome Completo</strong></label>
-                                                <input
-                                                    type="text"
-                                                    className="form-control"
-                                                    name="nome"
-                                                    value={signupData.nome}
-                                                    onChange={handleSignupChange}
-                                                    placeholder="Digite seu nome completo"
-                                                />
-                                                {signupErrors.nome && <div className="text-danger fs-12">{signupErrors.nome}</div>}
-                                            </div>
-                                            <div className="form-group mb-3">
-                                                <label className="mb-1"><strong>Email</strong></label>
-                                                <input
-                                                    type="email"
-                                                    className="form-control"
-                                                    name="email"
-                                                    value={signupData.email}
-                                                    onChange={handleSignupChange}
-                                                    placeholder="Digite seu email"
-                                                />
-                                                {signupErrors.email && <div className="text-danger fs-12">{signupErrors.email}</div>}
-                                            </div>
-                                            <div className="form-group mb-3">
-                                                <label className="mb-1"><strong>Senha</strong></label>
-                                                <input
-                                                    type="password"
-                                                    className="form-control"
-                                                    name="senha"
-                                                    value={signupData.senha}
-                                                    onChange={handleSignupChange}
-                                                    placeholder="Digite sua senha"
-                                                />
-                                                {signupErrors.senha && <div className="text-danger fs-12">{signupErrors.senha}</div>}
-                                            </div>
-                                            <div className="form-group mb-3">
-                                                <label className="mb-1"><strong>Confirmar Senha</strong></label>
-                                                <input
-                                                    type="password"
-                                                    className="form-control"
-                                                    name="confirmarSenha"
-                                                    value={signupData.confirmarSenha}
-                                                    onChange={handleSignupChange}
-                                                    placeholder="Confirme sua senha"
-                                                />
-                                                {signupErrors.confirmarSenha && <div className="text-danger fs-12">{signupErrors.confirmarSenha}</div>}
-                                            </div>
-                                            <div className="text-center form-group mb-3">
-                                                <button 
-                                                    type="submit" 
-                                                    className="btn btn-success btn-block"
-                                                    disabled={props.showLoading}
-                                                >
-                                                    {props.showLoading ? 'Criando conta...' : 'Criar Conta'}
-                                                </button>
-                                            </div>
-                                        </form>
-                                    )}
-
-                                    <div className="new-account mt-3 text-center">
-                                        {!showSignup ? (
-                                            <p>Não tem uma conta? 
-                                                <button 
-                                                    className="btn btn-link text-primary p-0 ml-1" 
-                                                    onClick={() => setShowSignup(true)}
-                                                >
-                                                    Cadastre-se
-                                                </button>
-                                            </p>
-                                        ) : (
-                                            <p>Já tem uma conta? 
-                                                <button 
-                                                    className="btn btn-link text-primary p-0 ml-1" 
-                                                    onClick={() => setShowSignup(false)}
-                                                >
-                                                    Faça login
-                                                </button>
-                                            </p>
-                                        )}
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <small className="text-muted">Nenhuma empresa disponível</small>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </form>
+                
+                {/* Signup Form */}
+                {showSignup && (
+                    <form className="card mt-3" onSubmit={onSignup}>
+                        <div className="card-body">
+                            <h4 className="text-center mb-4">Cadastro de Usuário</h4>
+                            
+                            <div className="row">
+                                <div className="col-md-6">
+                                    <div className="input-group mb-3">
+                                        <input 
+                                            type="text" 
+                                            className={`form-control ${signupErrors.nome ? 'is-invalid' : ''}`}
+                                            placeholder="Nome completo"
+                                            name="nome"
+                                            value={signupData.nome}
+                                            onChange={handleSignupInputChange}
+                                        />
+                                        {signupErrors.nome && <div className="invalid-feedback">{signupErrors.nome}</div>}
+                                    </div>
+                                </div>
+                                <div className="col-md-6">
+                                    <div className="input-group mb-3">
+                                        <input 
+                                            type="email" 
+                                            className={`form-control ${signupErrors.email ? 'is-invalid' : ''}`}
+                                            placeholder="Email"
+                                            name="email"
+                                            value={signupData.email}
+                                            onChange={handleSignupInputChange}
+                                        />
+                                        {signupErrors.email && <div className="invalid-feedback">{signupErrors.email}</div>}
                                     </div>
                                 </div>
                             </div>
+                            
+                            <div className="row">
+                                <div className="col-md-6">
+                                    <div className="input-group mb-3">
+                                        <input 
+                                            type="password" 
+                                            className={`form-control ${signupErrors.senha ? 'is-invalid' : ''}`}
+                                            placeholder="Senha"
+                                            name="senha"
+                                            value={signupData.senha}
+                                            onChange={handleSignupInputChange}
+                                        />
+                                        {signupErrors.senha && <div className="invalid-feedback">{signupErrors.senha}</div>}
+                                    </div>
+                                </div>
+                                <div className="col-md-6">
+                                    <div className="input-group mb-3">
+                                        <input 
+                                            type="password" 
+                                            className={`form-control ${signupErrors.confirmarSenha ? 'is-invalid' : ''}`}
+                                            placeholder="Confirmar senha"
+                                            name="confirmarSenha"
+                                            value={signupData.confirmarSenha}
+                                            onChange={handleSignupInputChange}
+                                        />
+                                        {signupErrors.confirmarSenha && <div className="invalid-feedback">{signupErrors.confirmarSenha}</div>}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="row">
+                                <div className="col-md-6">
+                                    <div className="input-group mb-3">
+                                        <input 
+                                            type="tel" 
+                                            className={`form-control ${signupErrors.telefone ? 'is-invalid' : ''}`}
+                                            placeholder="Telefone"
+                                            name="telefone"
+                                            value={signupData.telefone}
+                                            onChange={handleSignupInputChange}
+                                        />
+                                        {signupErrors.telefone && <div className="invalid-feedback">{signupErrors.telefone}</div>}
+                                    </div>
+                                </div>
+                                <div className="col-md-6">
+                                    <div className="input-group mb-3">
+                                        <select 
+                                            className={`form-select ${signupErrors.perfil ? 'is-invalid' : ''}`}
+                                            name="perfil"
+                                            value={signupData.perfil}
+                                            onChange={handleSignupInputChange}
+                                        >
+                                            <option value="FUNCIONARIO">Funcionário</option>
+                                            <option value="GESTOR">Gestor</option>
+                                            <option value="ADMIN">Administrador</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="input-group mb-3">
+                                <select 
+                                    className={`form-select ${signupErrors.empresa ? 'is-invalid' : ''}`}
+                                    name="empresa"
+                                    value={signupData.empresa || ''}
+                                    onChange={handleEmpresaChange}
+                                >
+                                    <option value="">Selecione uma empresa</option>
+                                    {empresas.map(empresa => (
+                                        <option key={empresa.id} value={empresa.id}>
+                                            {empresa.nomeFantasia} - {empresa.cnpj}
+                                        </option>
+                                    ))}
+                                </select>
+                                {signupErrors.empresa && <div className="invalid-feedback">{signupErrors.empresa}</div>}
+                            </div>
+                            
+                            <div className="d-grid gap-2">
+                                <button 
+                                    className="btn btn-success" 
+                                    type="submit"
+                                    disabled={showLoading}
+                                >
+                                    {showLoading ? (
+                                        <>
+                                            <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                            Cadastrando...
+                                        </>
+                                    ) : (
+                                        'Cadastrar'
+                                    )}
+                                </button>
+                                <button 
+                                    type="button" 
+                                    className="btn btn-secondary"
+                                    onClick={toggleSignup}
+                                >
+                                    Cancelar
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                </div>
+                    </form>
+                )}
             </div>
-        </div>	
+        </div>
     );
 }
 
-const mapStateToProps = (state) => {
-    return {
-        errorMessage: state.auth.errorMessage,
-        successMessage: state.auth.successMessage,
-        showLoading: state.auth.showLoading,
-    };
-};
-
-export default connect(mapStateToProps)(Login);
+export default Login;
