@@ -48,9 +48,9 @@ Quando ouvir seus alunos? 🎓
 
 Se você pergunta só no fim do ano, descobre o problema quando não dá mais para resolver.
 
-1️⃣ Nas primeiras semanas: como está a adaptação?
-2️⃣ No meio do período: aulas e professores, o que ajustar?
-3️⃣ No fim do ciclo: NPS geral, indicariam a escola?
+1. Nas primeiras semanas: como está a adaptação?
+2. No meio do período: aulas e professores, o que ajustar?
+3. No fim do ciclo: NPS geral, indicariam a escola?
 
 Questionários curtos e todas as respostas em um só lugar.
 
