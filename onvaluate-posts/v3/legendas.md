@@ -22,9 +22,9 @@ Num exemplo com 100 respostas:
 • 25 deram 7 ou 8 → neutros
 • 15 deram de 0 a 6 → detratores
 
-NPS = 60% − 15% = 45
+NPS = 60 − 15 = 45
 
-Os neutros contam no total, mas não entram na subtração. O resultado vai de −100 a +100.
+Os neutros contam no total, mas não entram na subtração. O NPS é uma pontuação de −100 a +100, não uma porcentagem.
 
 Salve este post para fazer a conta no próximo ciclo 📌
 

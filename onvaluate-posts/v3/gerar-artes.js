@@ -57,7 +57,7 @@ const npsCalc = `<div class="card" style="margin-top:50px;display:flex;gap:50px;
  <div style="flex:1">
   <div style="font-size:30px;line-height:1.9"><span style="color:${C.teal}">●</span> 60 promotores <span style="color:${C.slate}">(9–10)</span><br><span style="color:${C.slate}">●</span> 25 neutros <span style="color:${C.slate}">(7–8)</span><br><span style="color:${C.yel}">●</span> 15 detratores <span style="color:${C.slate}">(0–6)</span></div>
   <div style="height:2px;background:${C.line};margin:26px 0"></div>
-  <div style="font-size:44px;font-weight:800;color:${C.slate}">60% − 15%</div>
+  <div style="font-size:44px;font-weight:800;color:${C.slate}">60 − 15</div>
   <div style="font-size:96px;font-weight:800;line-height:1;margin-top:8px">NPS <span style="color:${C.teal}">45</span></div>
  </div></div><div class="ex">100 RESPOSTAS · EXEMPLO ILUSTRATIVO</div>`;
 
@@ -113,7 +113,7 @@ const audiences = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:24
 // ---------- posts do feed (1080x1350) ----------
 const feed = [
   ['O BÁSICO DO NPS', 'Uma pergunta diz mais que um <b>questionário inteiro.</b>', '', surveyCard],
-  ['COMO CALCULAR', 'De onde sai o seu <b>NPS</b>?', '% de promotores menos % de detratores. Neutros contam no total, mas não na conta.', npsCalc],
+  ['COMO CALCULAR', 'De onde sai o seu <b>NPS</b>?', '% de promotores menos % de detratores dá uma pontuação de −100 a +100, sem %. Neutros contam só no total.', npsCalc],
   ['DADOS × ACHISMO', '“Acho que estão gostando” <b>não é métrica.</b>', '', vsCards],
   ['EDUCAÇÃO', 'Quando ouvir seus <b>alunos?</b>', 'Não espere o fim do ano: ouvir no caminho dá tempo de agir.', timeline([
     ['Nas primeiras semanas', 'Como está a adaptação?', C.teal], ['No meio do período', 'Aulas e professores: o que ajustar?', C.slate], ['No fim do ciclo', 'NPS geral: indicariam a escola?', C.or]])],
